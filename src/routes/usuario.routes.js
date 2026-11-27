@@ -7,24 +7,16 @@ const {
   crearUsuario,
   actualizarUsuario,
   eliminarUsuario,
-  activarUsuario,
 } = require('../controller/usuario.controller');
+const { verificarToken, autorizarRoles } = require('../middleware/auth.middleware');
 
-const {
-  verificarToken,
-  autorizarRoles
-} = require('../middleware/auth.middleware');
-
-router.use(
-  verificarToken,
-  autorizarRoles('Administrador')
-);
+// Todo el CRUD de usuarios es solo para el Administrador
+router.use(verificarToken, autorizarRoles('Administrador'));
 
 router.get('/', listarUsuarios);
 router.post('/', crearUsuario);
 router.get('/:id', obtenerUsuarioPorId);
 router.put('/:id', actualizarUsuario);
 router.delete('/:id', eliminarUsuario);
-router.patch('/:id/activar', activarUsuario);
 
 module.exports = router;

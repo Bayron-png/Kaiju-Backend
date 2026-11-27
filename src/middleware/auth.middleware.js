@@ -1,5 +1,5 @@
 const jwt = require('jsonwebtoken');
-const authRepository = require('../repository/auth.repository');
+const usuarioRepository = require('../repository/usuario.repository');
 
 const verificarToken = async (req, res, next) => {
   const authHeader = req.get('Authorization');
@@ -36,7 +36,7 @@ const verificarToken = async (req, res, next) => {
   }
 
   try {
-    const usuario = await authRepository.buscarUsuarioActivoPorId(
+    const usuario = await usuarioRepository.buscarPorId(
       payload.id
     );
 

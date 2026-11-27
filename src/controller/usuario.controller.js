@@ -1,18 +1,9 @@
 const usuarioService = require('../service/usuario.service');
-
-const handleError = (error, res, operation) => {
-  if (error.statusCode) {
-    return res.status(error.statusCode).json({ error: error.message });
-  }
-
-  console.error(`Error al ${operation}:`, error);
-  return res.status(500).json({ error: 'Error interno del servidor' });
-};
+const { handleError } = require('./handle-error');
 
 const listarUsuarios = async (req, res) => {
   try {
-    const usuarios = await usuarioService.listarUsuarios();
-    return res.json(usuarios);
+    return res.json(await usuarioService.listarUsuarios());
   } catch (error) {
     return handleError(error, res, 'listar usuarios');
   }
@@ -20,11 +11,7 @@ const listarUsuarios = async (req, res) => {
 
 const obtenerUsuarioPorId = async (req, res) => {
   try {
-    const usuario = await usuarioService.obtenerUsuarioPorId(
-      req.params.id
-    );
-
-    return res.json(usuario);
+    return res.json(await usuarioService.obtenerUsuarioPorId(req.params.id));
   } catch (error) {
     return handleError(error, res, 'obtener usuario');
   }
@@ -33,11 +20,7 @@ const obtenerUsuarioPorId = async (req, res) => {
 const crearUsuario = async (req, res) => {
   try {
     const usuario = await usuarioService.crearUsuario(req.body);
-
-    return res.status(201).json({
-      mensaje: 'Usuario creado correctamente',
-      usuario,
-    });
+    return res.status(201).json({ mensaje: 'Usuario creado correctamente', usuario });
   } catch (error) {
     return handleError(error, res, 'crear usuario');
   }
@@ -46,10 +29,7 @@ const crearUsuario = async (req, res) => {
 const actualizarUsuario = async (req, res) => {
   try {
     const usuario = await usuarioService.actualizarUsuario(req.params.id, req.body);
-    return res.json({
-      mensaje: 'Usuario actualizado',
-      usuario,
-    });
+    return res.json({ mensaje: 'Usuario actualizado', usuario });
   } catch (error) {
     return handleError(error, res, 'actualizar usuario');
   }
@@ -57,25 +37,18 @@ const actualizarUsuario = async (req, res) => {
 
 const eliminarUsuario = async (req, res) => {
   try {
-    const usuario = await usuarioService.eliminarUsuario(req.params.id);
-    return res.json({
-      mensaje: 'Usuario desactivado correctamente',
-      usuario,
-    });
+    const usuario = await usuarioService.eliminarUsuario(req.params.id, req.usuario.id);
+    return res.json({ mensaje: 'Usuario eliminado correctamente', usuario });
   } catch (error) {
-    return handleError(error, res, 'desactivar usuario');
+    return handleError(error, res, 'eliminar usuario');
   }
 };
 
-const activarUsuario = async (req, res) => {
+const listarRoles = async (req, res) => {
   try {
-    const usuario = await usuarioService.activarUsuario(req.params.id);
-    return res.json({
-      mensaje: 'Usuario activado correctamente',
-      usuario,
-    });
+    return res.json(await usuarioService.listarRoles());
   } catch (error) {
-    return handleError(error, res, 'activar usuario');
+    return handleError(error, res, 'listar roles');
   }
 };
 
@@ -85,5 +58,5 @@ module.exports = {
   crearUsuario,
   actualizarUsuario,
   eliminarUsuario,
-  activarUsuario,
+  listarRoles,
 };
