@@ -19,77 +19,72 @@
 El caso de la tienda Kaiju solicita desarrollar una aplicación móvil Android. El objetivo principal  es automatizar y optimizar el registro, la trazabilidad y la gestión del inventario y ventas, reemplazando el control manual actual por uno actualizado en tiempo real.
 
 ## **Funcionalidades implementadas**
-La aplicación móvil **Kaiju** permite consultar y administrar el catálogo de productos de la tienda, incorporando funcionalidades de control de inventario y alertas de stock:
+Backend REST de usuarios de la app **Kaiju**, con PostgreSQL, autenticación JWT y documentación Swagger.
 
-### Gestión de Productos
-- XXXXXXXXXXXXXX
-- XXXXXXXXXXXXXX
-- XXXXXXXXXXXXXX
-- XXXXXXXXXXXXXX
+### Gestión de usuarios (solo Administrador)
+- Crear usuarios con un rol (Administrador, Encargado de inventario o Vendedor).
+- Listar usuarios y consultar uno por su id.
+- Actualizar nombre, correo, rol y/o contraseña.
+- Eliminar usuarios (no se puede eliminar la propia cuenta).
+- Contraseñas guardadas con hash (bcrypt) y correo único.
 
-### Gestión de Usuarios
-- XXXXXXXXXXXXXX
-- XXXXXXXXXXXXXX
-- XXXXXXXXXXXXXX
-- XXXXXXXXXXXXXX
+### Autenticación
+- Inicio de sesión con correo y contraseña. Devuelve un token JWT y los datos del usuario, incluido su rol.
+- Un usuario inexistente o con clave incorrecta recibe `401`.
 
 ## Endpoints
 
-|URL del EndPoint                               | Descripción del Endpoint|
-|-----------------------------------------------|-------------------------|
-|`https://ejemplo.com/api/v2/`                  |Ejemplo                  |
-|`https://ejemplo.com/api/v2/`                  |Ejemplo                  |
+Base: `http://<IP_DEL_SERVIDOR>:3000/api/v1` (en local: `http://localhost:3000/api/v1`). Documentación interactiva en `/api-docs`.
+
+| Método | Endpoint | Descripción | Acceso |
+|--------|----------|-------------|--------|
+| POST   | `/auth/login`     | Inicia sesión. Body: `{"correo","password"}`. Devuelve `token` y `usuario` | Público |
+| GET    | `/usuarios`       | Lista todos los usuarios | Administrador |
+| POST   | `/usuarios`       | Crea un usuario. Body: `{"nombre","correo","password","rol_id"}` | Administrador |
+| GET    | `/usuarios/{id}`  | Obtiene un usuario | Administrador |
+| PUT    | `/usuarios/{id}`  | Actualiza `nombre`, `correo`, `rol_id` y/o `password` | Administrador |
+| DELETE | `/usuarios/{id}`  | Elimina un usuario | Administrador |
+| GET    | `/roles`          | Lista los roles (para el selector de la app) | Administrador |
+| GET    | `/health`         | Comprueba que el servidor responde | Público |
+
+Las rutas protegidas exigen el encabezado `Authorization: Bearer <token>`.
 
 ## Instalación y ejecución local
 
 ### Requisitos
-[Node.js](https://nodejs.org/)
-En Windows y macOS se puede descargar el instalador desde la página oficial. En Ubuntu/Debian se puede instalar con:
-  ```bash
-  sudo apt update
-  sudo apt install nodejs npm
-  node --version
-  npm --version
-  ```
-  
-[PostgreSQL](https://www.postgresql.org/download/) instalado y con el servicio iniciado. Se puede administrar la base de datos desde `psql` o desde pgAdmin. En Ubuntu/Debian se puede instalar e inicializar con:
-  ```
-    sudo apt update
-    sudo apt install postgresql postgresql-contrib
-    sudo systemctl start postgresql
-    sudo systemctl enable postgresql
-    psql --version
-  ```
+[Node.js](https://nodejs.org/) 20 o superior y [PostgreSQL](https://www.postgresql.org/download/) con el servicio iniciado (se administra con `psql` o pgAdmin). En Ubuntu/Debian:
+```bash
+sudo apt update
+sudo apt install nodejs npm postgresql postgresql-contrib
+sudo systemctl start postgresql
+```
 
 ### Pasos
 
-1. Clonar el repositorio y entra a la carpeta:
+1. Clonar el repositorio e instalar las dependencias:
 
    ```bash
    git clone https://github.com/Bayron-png/Kaiju-Backend
    cd Kaiju-Backend
+   npm install
    ```
 
-2. Crear un usuario y una base de datos en PostgreSQL. Desde una terminal, con `psql` disponible:
-
-En la consola de PostgreSQL, ejecutar (reemplazar la contraseña por una propia) y luego salir con `\q`:
+2. Crear el usuario y la base de datos en PostgreSQL (con `psql`, o desde pgAdmin). Reemplazar la contraseña por una propia:
 
    ```sql
    CREATE USER kaiju_user WITH PASSWORD 'elegir_una_clave_local';
    CREATE DATABASE kaiju OWNER kaiju_user;
    ```
 
-   También se puede crear el usuario y la base de datos desde pgAdmin. Si PostgreSQL está en otro puerto o servidor, usar esos datos en los pasos siguientes.
-
-3. Desde la carpeta del proyecto, crea las tablas y roles ejecutando el script. Asegúrate de ejecutarlo en la misma base de datos configurada en `DB_NAME`:
+3. Crear las tablas y los roles:
 
    ```bash
-   psql -h localhost -p 5432 -U kaiju_user -d kaiju -f src/database/SCRIPTCREACIONTABLAS.SQL
+   psql -h localhost -p 5432 -U kaiju_user -d kaiju -f src/database/CreacionTablas-Kaiju.sql
    ```
 
-   Ingresar la contraseña que se definió para `sonidovivo_user`. Como alternativa, abrir `src/database/SCRIPTCREACIONTABLAS.SQL` en el Query Tool de pgAdmin, conectado a la base `sonidovivo`, y ejecutar el script.
+   Pide la contraseña de `kaiju_user`. Como alternativa, abrir el archivo en el Query Tool de pgAdmin, conectado a la base `kaiju`, y ejecutarlo.
 
-4. Crear un archivo `.env` en la raíz del proyecto con la configuración del equipo:
+4. Crear un archivo `.env` en la raíz del proyecto:
 
    ```env
    PORT=3000
@@ -100,54 +95,66 @@ En la consola de PostgreSQL, ejecutar (reemplazar la contraseña por una propia)
    DB_NAME=kaiju
    JWT_SECRET=reemplaza_por_un_secreto_aleatorio_largo
    JWT_EXPIRES_IN=2h
-   FRONTEND_URL=http://localhost:5173
-   # Opcional: fijar la IPv4 pública si la detección automática no coincide
+   # Opcional: IPv4 pública para mostrar la URL de la documentación en consola
    # PUBLIC_IPV4=
    ```
-**Generar JWT_SECRET**
-```env
-node -e "console.log(require('crypto').randomBytes(64).toString('hex'))"
-```
 
-   `DB_PASSWORD` debe coincidir con la contraseña creada para el usuario de PostgreSQL. No compartir el archivo `.env`.
+   Para generar `JWT_SECRET`:
 
-5. Iniciar el backend:
+   ```bash
+   node -e "console.log(require('crypto').randomBytes(64).toString('hex'))"
+   ```
+
+   No compartir ni subir el archivo `.env`.
+
+5. Crear los usuarios de prueba:
+
+   ```bash
+   npm run seed
+   ```
+
+6. Iniciar el backend:
 
    ```bash
    npm start
    ```
 
-   El servidor queda disponible en `http://localhost:3000` y la ip pública cambia constantemente.
+   En consola debe aparecer la conexión exitosa a PostgreSQL. El servidor queda en `http://localhost:3000` y la documentación en `http://localhost:3000/api-docs`. Si la conexión falla, revisar que PostgreSQL esté iniciado y que `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD` y `DB_NAME` sean correctos.
 
-### Usuario administrador de pruebas
+### Usuarios de prueba
 
-Al ejecutar `src/database/SCRIPTDEEJEMPLO.SQL` se crea el siguiente usuario:
+| Perfil | Correo | Contraseña |
+|--------|--------|------------|
+| Administrador | `admin@kaiju.local` | `Admin123!` |
+| Encargado de inventario | `encargado@kaiju.local` | `Stock123!` |
+| Vendedor | `vendedor@kaiju.local` | `Ventas123!` |
 
-```text
-Correo: admin@kaiju.local
-Contraseña: Admin123!
+Son solo para desarrollo y pruebas. Se pueden cambiar en `src/database/seed.js`.
+
+### Probar con curl
+
+```bash
+# 1. Iniciar sesión (copiar el token de la respuesta)
+curl -X POST http://localhost:3000/api/v1/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"correo":"admin@kaiju.local","password":"Admin123!"}'
+
+# 2. Listar usuarios
+curl http://localhost:3000/api/v1/usuarios -H "Authorization: Bearer <token>"
+
+# 3. Crear un Vendedor (rol_id 3)
+curl -X POST http://localhost:3000/api/v1/usuarios \
+  -H "Authorization: Bearer <token>" -H "Content-Type: application/json" \
+  -d '{"nombre":"Vendedor Prueba","correo":"prueba@kaiju.local","password":"Clave1234","rol_id":3}'
 ```
 
-El usuario puede iniciar sesión con `POST /api/v1/auth/login`:
+### Conectar la app Android
 
-```json
-{
-  "correo": "admin@kaiju.local",
-  "password": "Admin123!"
-}
-```
+- Emulador de Android Studio: `http://10.0.2.2:3000/api/v1/`
+- Celular físico en la misma red: `http://<IP_local_del_PC>:3000/api/v1/`
+- Servidor en AWS: `http://<IP_pública_de_la_instancia>:3000/api/v1/` (abrir el puerto 3000 en el grupo de seguridad)
 
-La respuesta incluye un token JWT. Para acceder a las rutas protegidas de usuarios, enviarlo en el encabezado:
-
-```text
-Authorization: Bearer <token>
-```
-
-Estas credenciales son exclusivas para desarrollo y pruebas locales y se recomienda cambiarlas al final del script en ```src/database/SCRIPTDEEJMPLO.SQL```.
-
-   El servidor queda disponible en `http://localhost:3000`. En la consola debe aparecer el mensaje de conexión exitosa a PostgreSQL. Si la conexión falla, comprobar que el servicio de PostgreSQL esté iniciado y que los valores de `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD` y `DB_NAME` sean correctos.
-
-### **Carpetas del equipo:**
+## Carpetas del equipo:
 - [Drive Caso Kaiju](https://drive.google.com/drive/folders/12vOZTJMERUu-XkpzzRBcUCfUwOX1UqIa?usp=drive_link)
 - [Tablero Trello](https://trello.com/b/rKnWL8ft/caso-kaiju-desarrollo-apps-moviles)
 - [Diagrama de flujo](https://viewer.diagrams.net/?tags=%7B%7D&lightbox=1&highlight=0000ff&edit=_blank&layers=1&nav=1&title=Diagrama%20de%20flujo%20-%20app%20Kaiju.drawio&dark=0#Uhttps%3A%2F%2Fdrive.google.com%2Fuc%3Fid%3D1uI4tBsdldcoiiz9aATtBcTlo7mZs2bQp%26export%3Ddownload)
