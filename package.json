@@ -1,24 +1,25 @@
 {
-  "name": "sonidovivo-backend",
+  "name": "kaiju-backend",
   "version": "1.0.0",
-  "description": "Backend de Sonido Vivo.",
+  "description": "Backend de usuarios de la app Kaiju.",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "dev": "node --watch server.js"
+    "dev": "node --watch server.js",
+    "seed": "node src/database/seed.js"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Bayron-png/SonidoVivo-Backend.git"
+    "url": "git+https://github.com/Bayron-png/Kaiju-Backend.git"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "type": "commonjs",
   "bugs": {
-    "url": "https://github.com/Bayron-png/SonidoVivo-Backend/issues"
+    "url": "https://github.com/Bayron-png/Kaiju-Backend/issues"
   },
-  "homepage": "https://github.com/Bayron-png/SonidoVivo-Backend#readme",
+  "homepage": "https://github.com/Bayron-png/Kaiju-Backend#readme",
   "dependencies": {
     "bcryptjs": "^3.0.3",
     "cors": "^2.8.6",
