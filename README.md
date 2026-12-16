@@ -5,9 +5,9 @@
 ![JWT](https://img.shields.io/badge/JWT-000000?style=flat&logo=jsonwebtokens&logoColor=white)
 
 # Kaiju - Backend
-**Repositorio Frontend:** [Kaiju - Frontend](https://github.com/Bayron-png/App-Kaiju)
-**Documentación - Drive** [Documentación Técnica](https://drive.google.com/drive/u/1/folders/1SBgqw4FWNAprm5aMHPZnBIjEqLdFEtUN)
-**Video Presentación EFT** [Video EFT](https://drive.google.com/file/d/1o_zyEUG3KDfKqXhBjax0dZds4-PTpvVb/view?usp=drive_link)
+- **Repositorio Frontend:** [Kaiju - Frontend](https://github.com/Bayron-png/App-Kaiju)
+- **Documentación - Drive** [Documentación Técnica](https://drive.google.com/drive/u/1/folders/1SBgqw4FWNAprm5aMHPZnBIjEqLdFEtUN)
+- **Video Presentación EFT** [Video EFT](https://drive.google.com/file/d/1o_zyEUG3KDfKqXhBjax0dZds4-PTpvVb/view?usp=drive_link)
 
 ## Integrantes
 
